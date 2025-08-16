@@ -1,0 +1,378 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Exercícios - Prof. Isaac</title>
+    <!-- Tailwind CSS para um design moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte do Google para uma melhor aparência -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-mono {
+            font-family: 'Fira Code', monospace;
+        }
+        .fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Esconde as ferramentas por padrão */
+        #tool-equations, #tool-fractions {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Tela de Login -->
+    <div id="login-container" class="bg-white w-full max-w-sm rounded-xl shadow-lg p-6 md:p-8 text-center">
+        <h1 class="text-2xl font-bold text-slate-800">Acesso Restrito</h1>
+        <p class="text-slate-600 mt-2">Por favor, insira a senha para continuar.</p>
+        <div class="mt-6">
+            <input type="password" id="password-input" class="w-full text-center border-2 border-slate-300 rounded-md p-3 focus:outline-none focus:border-indigo-500" placeholder="********">
+            <p id="error-message" class="text-red-500 text-sm mt-2 h-5"></p>
+        </div>
+        <div class="mt-4">
+            <button id="login-btn" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 transition-colors shadow-md">Entrar</button>
+        </div>
+    </div>
+
+    <!-- Menu Principal (inicia oculto) -->
+    <div id="main-menu" class="bg-white w-full max-w-lg rounded-xl shadow-lg p-6 md:p-8 text-center hidden">
+        <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Central de Exercícios</h1>
+        <p class="text-slate-600 mt-2">Escolha uma ferramenta abaixo para começar.</p>
+        <div class="mt-8 grid grid-cols-1 gap-4">
+            <button onclick="showTool('equations')" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 transition-colors shadow-md">Resolvedor de Equações</button>
+            <button onclick="showTool('fractions')" class="w-full bg-teal-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-teal-700 transition-colors shadow-md">Calculadora de Frações</button>
+        </div>
+        <div class="text-center mt-8 pt-4 border-t border-slate-200">
+            <p class="text-xs text-slate-400">Desenvolvido por Professor Isaac</p>
+        </div>
+    </div>
+
+    <!-- Ferramenta: Resolvedor de Equações (inicia oculta) -->
+    <div id="tool-equations" class="bg-white w-full max-w-lg rounded-xl shadow-lg p-6 md:p-8">
+        <button onclick="showMenu()" class="text-sm text-indigo-600 font-semibold mb-4">&larr; Voltar ao Menu</button>
+        <div class="text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Resolvedor de Equação do 1º Grau</h1>
+            <p class="text-slate-600 mt-2">Digite a equação completa ou gere um exemplo.</p>
+        </div>
+        <div class="mt-8">
+            <input type="text" id="equation-input" class="w-full text-center text-xl font-mono bg-slate-100 border-2 border-slate-300 rounded-md p-3 focus:outline-none focus:border-indigo-500" placeholder="Ex: 2(a + 3) = a - 5">
+        </div>
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <button id="example-btn" class="w-full bg-slate-200 text-slate-800 font-bold py-3 px-4 rounded-lg hover:bg-slate-300 transition-colors">Me dê um exemplo</button>
+            <button id="solve-btn" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 shadow-md">Resolver Passo a Passo</button>
+        </div>
+        <div id="solution-container-equations" class="mt-8"></div>
+    </div>
+
+    <!-- Ferramenta: Calculadora de Frações (inicia oculta) -->
+    <div id="tool-fractions" class="bg-white w-full max-w-lg rounded-xl shadow-lg p-6 md:p-8">
+        <button onclick="showMenu()" class="text-sm text-teal-600 font-semibold mb-4">&larr; Voltar ao Menu</button>
+        <div class="text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Calculadora de Frações</h1>
+            <p class="text-slate-600 mt-2">Digite as frações e escolha a operação.</p>
+        </div>
+        <!-- Inputs das Frações -->
+        <div class="mt-8 flex items-center justify-center gap-4">
+            <!-- Fração 1 -->
+            <div class="flex flex-col items-center">
+                <input id="num1" type="number" class="w-20 text-center text-xl font-bold bg-slate-100 border-2 border-slate-300 rounded-md p-2">
+                <div class="border-t-2 border-slate-800 w-full my-1"></div>
+                <input id="den1" type="number" class="w-20 text-center text-xl font-bold bg-slate-100 border-2 border-slate-300 rounded-md p-2">
+            </div>
+            <!-- Operador -->
+            <select id="operator" class="text-3xl font-bold h-12 bg-white border-none focus:outline-none">
+                <option value="+">+</option>
+                <option value="-">-</option>
+                <option value="*">×</option>
+                <option value="/">÷</option>
+            </select>
+            <!-- Fração 2 -->
+            <div class="flex flex-col items-center">
+                <input id="num2" type="number" class="w-20 text-center text-xl font-bold bg-slate-100 border-2 border-slate-300 rounded-md p-2">
+                <div class="border-t-2 border-slate-800 w-full my-1"></div>
+                <input id="den2" type="number" class="w-20 text-center text-xl font-bold bg-slate-100 border-2 border-slate-300 rounded-md p-2">
+            </div>
+        </div>
+        <div class="mt-6">
+            <button id="solve-fraction-btn" class="w-full bg-teal-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-teal-700 shadow-md">Calcular Passo a Passo</button>
+        </div>
+        <div id="solution-container-fractions" class="mt-8"></div>
+    </div>
+
+
+    <script>
+        // --- LÓGICA DE NAVEGAÇÃO E GERAL ---
+        const loginContainer = document.getElementById('login-container');
+        const mainMenu = document.getElementById('main-menu');
+        const toolEquations = document.getElementById('tool-equations');
+        const toolFractions = document.getElementById('tool-fractions');
+        const SENHA_CORRETA = 'matematica2025';
+
+        function showTool(toolName) {
+            mainMenu.style.display = 'none';
+            if (toolName === 'equations') toolEquations.style.display = 'block';
+            if (toolName === 'fractions') toolFractions.style.display = 'block';
+        }
+
+        function showMenu() {
+            toolEquations.style.display = 'none';
+            toolFractions.style.display = 'none';
+            mainMenu.style.display = 'block';
+        }
+
+        // --- LÓGICA DE AUTENTICAÇÃO ---
+        const passwordInput = document.getElementById('password-input');
+        const loginBtn = document.getElementById('login-btn');
+        const errorMessage = document.getElementById('error-message');
+
+        function checkPassword() {
+            if (passwordInput.value === SENHA_CORRETA) {
+                loginContainer.style.display = 'none';
+                mainMenu.style.display = 'block';
+                mainMenu.classList.add('fade-in-up');
+            } else {
+                errorMessage.innerText = 'Senha incorreta. Tente novamente.';
+                passwordInput.classList.add('border-red-500');
+            }
+        }
+        loginBtn.addEventListener('click', checkPassword);
+        passwordInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') checkPassword(); });
+
+        // --- LÓGICA DO RESOLVEDOR DE EQUAÇÕES ---
+        const equationInput = document.getElementById('equation-input');
+        const solveBtn = document.getElementById('solve-btn');
+        const exampleBtn = document.getElementById('example-btn');
+        const solutionContainerEquations = document.getElementById('solution-container-equations');
+        
+        function addEqStep(title, equation, delay = 0) {
+            const stepDiv = document.createElement('div');
+            stepDiv.style.animationDelay = `${delay}s`;
+            stepDiv.className = 'bg-slate-50 p-4 rounded-lg mb-3 border border-slate-200 fade-in-up';
+            stepDiv.innerHTML = `<p class="text-sm font-semibold text-slate-500">${title}</p><p class="text-center text-xl font-mono text-indigo-700 mt-2">${equation}</p>`;
+            solutionContainerEquations.appendChild(stepDiv);
+        }
+
+        function displayEqError(message) {
+            solutionContainerEquations.innerHTML = `<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg text-center">${message}</div>`;
+        }
+
+        function generateEquationExample() {
+            solutionContainerEquations.innerHTML = '';
+            const variables = ['x', 'y', 'a', 'z', 'm'];
+            const variable = variables[Math.floor(Math.random() * variables.length)];
+            const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+            let equation = '';
+            const type = getRandomInt(1, 4);
+
+            let a, c;
+            do { a = getRandomInt(-10, 10); c = getRandomInt(-10, 10); } while (a === c || a === 0);
+            let b = getRandomInt(-10, 10);
+            let d = getRandomInt(-10, 10);
+
+            switch (type) {
+                case 1: equation = `${a}${variable} ${b >= 0 ? '+' : '-'} ${Math.abs(b)} = ${c}`; break;
+                case 2: equation = `${a}${variable} ${b >= 0 ? '+' : '-'} ${Math.abs(b)} = ${c}${variable} ${d >= 0 ? '+' : '-'} ${Math.abs(d)}`; break;
+                case 3: equation = `${a}(${variable} ${b >= 0 ? '+' : '-'} ${Math.abs(b)}) = ${c}`; break;
+                case 4: equation = `${a}(${variable} ${b >= 0 ? '+' : '-'} ${Math.abs(b)}) = ${c}(${variable} ${d >= 0 ? '+' : '-'} ${Math.abs(d)})`; break;
+            }
+            
+            equation = equation.replace(/1(?=[a-zA-Z])/g, '').replace(/\+ -/g, '- ').replace(/--/g, '+ ');
+            equationInput.value = equation;
+        }
+        
+        function solveEquation() {
+            solutionContainerEquations.innerHTML = '';
+            let originalEq = equationInput.value;
+            let eq = originalEq.replace(/,/g, '.').replace(/\s/g, '');
+            if (!eq.includes('=')) return displayEqError("A equação precisa ter um sinal de igual (=).");
+            addEqStep('1. Equação Original', originalEq, 0);
+            const variableMatch = eq.match(/[a-zA-Z]/);
+            if (!variableMatch) return displayEqError("Nenhuma incógnita (letra) foi encontrada na equação.");
+            const variable = variableMatch[0];
+            let [leftStr, rightStr] = eq.split('=');
+            if (!leftStr || !rightStr) return displayEqError("A equação precisa ter termos em ambos os lados do igual.");
+            
+            const expandParentheses = (str, v) => {
+                const regex = /([+-]?\s*\d*\.?\d*)\s*\(([^)]+)\)/g;
+                let expandedStr = str;
+                while (true) {
+                    let match = regex.exec(str);
+                    if (!match) break;
+                    let multiplierStr = match[1].replace(/\s/g, '');
+                    let multiplier = 1;
+                    if (multiplierStr === '' || multiplierStr === '+') multiplier = 1;
+                    else if (multiplierStr === '-') multiplier = -1;
+                    else multiplier = parseFloat(multiplierStr);
+                    const innerExpression = match[2];
+                    const { xCoeff, constant } = parseSide(innerExpression, v);
+                    const expandedX = xCoeff * multiplier;
+                    const expandedConst = constant * multiplier;
+                    let replacement = '';
+                    if (expandedX !== 0) replacement += (expandedX > 0 ? '+' : '') + expandedX + v;
+                    if (expandedConst !== 0) replacement += (expandedConst > 0 ? '+' : '') + expandedConst;
+                    expandedStr = expandedStr.replace(match[0], replacement);
+                }
+                return expandedStr.replace(/--/g, '+').replace(/\+-/g, '-');
+            };
+
+            const parseSide = (sideStr, v) => {
+                let xCoeff = 0, constant = 0;
+                const processedStr = sideStr.trim().startsWith('-') || sideStr.trim().startsWith('+') ? sideStr.trim() : '+' + sideStr.trim();
+                const regex = new RegExp(`[+-]?\\s*(\\d*\\.?\\d*${v}|\\d*\\.?\\d*)`, 'g');
+                const terms = processedStr.match(regex) || [];
+                for (const term of terms) {
+                    const cleanTerm = term.replace(/\s/g, '');
+                    if (cleanTerm.includes(v)) {
+                        let coeffStr = cleanTerm.replace(v, '');
+                        if (coeffStr === '+') xCoeff += 1;
+                        else if (coeffStr === '-') xCoeff -= 1;
+                        else xCoeff += parseFloat(coeffStr);
+                    } else if (cleanTerm) {
+                        constant += parseFloat(cleanTerm);
+                    }
+                }
+                return { xCoeff, constant };
+            };
+
+            let expandedLeft = expandParentheses(leftStr, variable);
+            let expandedRight = expandParentheses(rightStr, variable);
+            
+            if (expandedLeft !== leftStr || expandedRight !== rightStr) {
+                let displayEq = `${expandedLeft.replace(/\+/g, ' + ').replace(/-/g, ' - ')} = ${expandedRight.replace(/\+/g, ' + ').replace(/-/g, ' - ')}`;
+                addEqStep("2. Aplicar a propriedade distributiva (chuveirinho)", displayEq.replace(/ \+ -/g, ' - ').replace(/^ \+ /g, ''), 0.2);
+            }
+            
+            const leftSide = parseSide(expandedLeft, variable);
+            const rightSide = parseSide(expandedRight, variable);
+            const finalXCoeff = leftSide.xCoeff - rightSide.xCoeff;
+            const finalConstant = rightSide.constant - leftSide.constant;
+            addEqStep(`Próximo Passo: Mover termos com '${variable}'`, `${leftSide.xCoeff}${variable} ${rightSide.xCoeff >= 0 ? '-' : '+'} ${Math.abs(rightSide.xCoeff)}${variable} = ${rightSide.constant} ${leftSide.constant >= 0 ? '-' : '+'} ${Math.abs(leftSide.constant)}`, 0.4);
+            addEqStep('Simplificar ambos os lados.', `${finalXCoeff}${variable} = ${finalConstant}`, 0.6);
+            if (finalXCoeff === 0) { return displayEqError(finalConstant === 0 ? "Infinitas soluções." : "Nenhuma solução."); }
+            const finalResult = finalConstant / finalXCoeff;
+            addEqStep(`Isolar o '${variable}'.`, `${variable} = ${finalConstant} / ${finalXCoeff}`, 0.8);
+            const resultDiv = document.createElement('div');
+            resultDiv.style.animationDelay = '1s';
+            resultDiv.className = 'bg-green-100 p-4 rounded-lg mt-4 border border-green-400 fade-in-up';
+            resultDiv.innerHTML = `<p class="text-sm font-semibold text-green-800">Resultado Final</p><p class="text-center text-2xl font-bold font-mono text-green-900 mt-2">${variable} = ${Number.isInteger(finalResult) ? finalResult : finalResult.toFixed(4)}</p>`;
+            solutionContainerEquations.appendChild(resultDiv);
+        }
+        solveBtn.addEventListener('click', solveEquation);
+        exampleBtn.addEventListener('click', generateEquationExample);
+        equationInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') solveEquation(); });
+
+
+        // --- LÓGICA DA CALCULADORA DE FRAÇÕES ---
+        const num1 = document.getElementById('num1');
+        const den1 = document.getElementById('den1');
+        const num2 = document.getElementById('num2');
+        const den2 = document.getElementById('den2');
+        const operator = document.getElementById('operator');
+        const solveFractionBtn = document.getElementById('solve-fraction-btn');
+        const solutionContainerFractions = document.getElementById('solution-container-fractions');
+
+        const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while(b) [a, b] = [b, a % b]; return a; };
+        const lcm = (a, b) => (a === 0 || b === 0) ? 0 : Math.abs(a * b) / gcd(a, b);
+
+        // NOVA FUNÇÃO para formatar a fração em HTML
+        function formatFractionHTML(n, d, size = 'text-xl') {
+            return `
+                <div class="inline-flex flex-col items-center font-mono ${size}">
+                    <span>${n}</span>
+                    <div class="border-t-2 border-current w-full"></div>
+                    <span>${d}</span>
+                </div>
+            `;
+        }
+
+        function addFracStep(title, content, delay = 0) {
+            const stepDiv = document.createElement('div');
+            stepDiv.style.animationDelay = `${delay}s`;
+            stepDiv.className = 'bg-slate-50 p-4 rounded-lg mb-3 border border-slate-200 fade-in-up';
+            stepDiv.innerHTML = `<p class="text-sm font-semibold text-slate-500">${title}</p><div class="text-center text-xl font-mono text-teal-700 mt-2 flex items-center justify-center gap-4">${content}</div>`;
+            solutionContainerFractions.appendChild(stepDiv);
+        }
+
+        function solveFraction() {
+            solutionContainerFractions.innerHTML = '';
+            const n1 = parseInt(num1.value);
+            const d1 = parseInt(den1.value);
+            const n2 = parseInt(num2.value);
+            const d2 = parseInt(den2.value);
+            const op = operator.value;
+
+            if (isNaN(n1) || isNaN(d1) || isNaN(n2) || isNaN(d2)) {
+                solutionContainerFractions.innerHTML = `<div class="bg-red-100 border-red-400 text-red-700 p-3 rounded-lg text-center">Preencha todos os campos.</div>`;
+                return;
+            }
+            if (d1 === 0 || d2 === 0) {
+                solutionContainerFractions.innerHTML = `<div class="bg-red-100 border-red-400 text-red-700 p-3 rounded-lg text-center">O denominador não pode ser zero.</div>`;
+                return;
+            }
+
+            let resultNum, resultDen;
+
+            if (op === '+' || op === '-') {
+                const mmc = lcm(d1, d2);
+                addFracStep('1. Encontrar o MMC dos denominadores.', `MMC(${d1}, ${d2}) = ${mmc}`, 0);
+                const newN1 = (mmc / d1) * n1;
+                const newN2 = (mmc / d2) * n2;
+                let step2Content = `
+                    <p>Ajustar os numeradores:</p>
+                    <div class="flex items-center gap-2">
+                        ${formatFractionHTML(newN1, mmc)}
+                        <span class="text-3xl">${op}</span>
+                        ${formatFractionHTML(newN2, mmc)}
+                    </div>
+                `;
+                addFracStep('2. Reescrever as frações com o novo denominador.', step2Content, 0.2);
+                resultNum = (op === '+') ? newN1 + newN2 : newN1 - newN2;
+                resultDen = mmc;
+                addFracStep('3. Realizar a operação com os numeradores.', `${newN1} ${op} ${newN2} = ${resultNum}`, 0.4);
+            } else if (op === '*') {
+                addFracStep('1. Multiplicar os numeradores e os denominadores.', `${formatFractionHTML(n1, d1)} <span class="text-3xl">×</span> ${formatFractionHTML(n2, d2)}`, 0);
+                resultNum = n1 * n2;
+                resultDen = d1 * d2;
+            } else if (op === '/') {
+                addFracStep('1. Manter a primeira e multiplicar pelo inverso da segunda.', `${formatFractionHTML(n1, d1)} <span class="text-3xl">×</span> ${formatFractionHTML(d2, n2)}`, 0);
+                resultNum = n1 * d2;
+                resultDen = d1 * n2;
+                 if (resultDen === 0) {
+                    solutionContainerFractions.innerHTML = `<div class="bg-red-100 border-red-400 text-red-700 p-3 rounded-lg text-center">Divisão por zero no resultado. Verifique os números.</div>`;
+                    return;
+                }
+            }
+
+            const commonDivisor = gcd(resultNum, resultDen);
+            const finalNum = resultNum / commonDivisor;
+            const finalDen = resultDen / commonDivisor;
+
+            let finalContent = formatFractionHTML(resultNum, resultDen, 'text-2xl font-bold');
+            if (commonDivisor !== 1 && resultDen !== commonDivisor) {
+                finalContent += `<div class="flex items-center gap-4"><span class="text-2xl">=</span> ${formatFractionHTML(finalNum, finalDen, 'text-2xl font-bold')}</div>`;
+            }
+
+            const resultDiv = document.createElement('div');
+            resultDiv.style.animationDelay = '0.6s';
+            resultDiv.className = 'bg-green-100 p-4 rounded-lg mt-4 border border-green-400 fade-in-up';
+            resultDiv.innerHTML = `<p class="text-sm font-semibold text-green-800">Resultado Final</p><div class="flex items-center justify-center gap-4 text-xl font-mono text-green-900 mt-2">${finalContent}</div>`;
+            solutionContainerFractions.appendChild(resultDiv);
+        }
+
+        solveFractionBtn.addEventListener('click', solveFraction);
+
+    </script>
+</body>
+</html>
